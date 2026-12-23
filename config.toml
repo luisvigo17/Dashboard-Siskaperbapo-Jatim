@@ -1,0 +1,13 @@
+[theme]
+primaryColor = "#2563EB"               # Biru royal (Royal Blue) mewah dan elegan
+backgroundColor = "#F8FAFC"            # Latar belakang abu-abu terang premium (Slate 50)
+secondaryBackgroundColor = "#FFFFFF"   # Kartu & Sidebar putih bersih
+textColor = "#0F172A"                  # Teks biru gelap/navy kontras tinggi
+font = "sans serif"
+base = "light"
+
+[server]
+headless = true
+
+[browser]
+gatherUsageStats = false

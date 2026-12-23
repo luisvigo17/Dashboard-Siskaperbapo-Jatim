@@ -4,14 +4,13 @@ import os
 import re
 import subprocess
 import sys
+import zipfile
 import numpy as np
 import pandas as pd
 import plotly.express as px
 import plotly.graph_objects as go
 import requests
 import streamlit as st
-import os
-import zipfile
 
 DB_PATH = "data/siskaperbapo.db"
 ZIP_PATH = "siskaperbapo.zip"  # Sesuai posisi saat ini di folder luar GitHub
@@ -20,7 +19,6 @@ if (not os.path.exists(DB_PATH) or os.path.getsize(DB_PATH) < 1000) and os.path.
     os.makedirs("data", exist_ok=True)
     with zipfile.ZipFile(ZIP_PATH, "r") as z:
         z.extractall("data")
-
 
 from db import DB_PATH, dimensions, load_prices
 
@@ -35,7 +33,7 @@ st.set_page_config(
 )
 
 # ==========================================
-# 2. INJEKSI STYLES (BERSIH & MODERN)
+# 2. INJEKSI STYLES (BERSIH, MODERN & TERKUNCI LIGHT MODE)
 # ==========================================
 st.markdown(
     """
@@ -95,7 +93,7 @@ st.markdown(
         color: #0f172a !important;
     }
 
-    /* Paksa Tombol, Dropdown & Input Jadi Putih */
+    /* Paksa Tombol, Dropdown, Input & Popover Jadi Putih */
     div[data-testid="stSidebar"] button,
     div[data-testid="stSidebar"] button span {
         background-color: #ffffff !important;
@@ -108,13 +106,16 @@ st.markdown(
     }
     div[data-baseweb="select"] > div,
     div[data-baseweb="input"] > div,
-    div[data-testid="stDateInput"] input {
+    div[data-testid="stDateInput"] input,
+    div[data-baseweb="popover"] > div,
+    ul[role="listbox"] {
         background-color: #ffffff !important;
         color: #0f172a !important;
         border-color: #cbd5e1 !important;
     }
     div[data-baseweb="select"] span,
-    div[data-baseweb="select"] svg {
+    div[data-baseweb="select"] svg,
+    ul[role="listbox"] li {
         color: #0f172a !important;
         fill: #0f172a !important;
     }
@@ -622,7 +623,7 @@ with tab1:
 
     st.markdown("<div style='margin-bottom: 20px;'></div>", unsafe_allow_html=True)
 
-        # ==========================================
+    # ==========================================
     # VISUALISASI 1: 5 KOMODITAS TERMAHAL & TERMURAH + FILTER WILAYAH
     # ==========================================
     with st.container(border=True):
@@ -691,31 +692,30 @@ with tab1:
                         textfont=dict(size=10.5, color="#0f172a"),
                     )
                     fig_exp.update_layout(
-    height=300,
-    margin={"r": 80, "t": 10, "l": 10, "b": 10},
-    separators=".,",
-    paper_bgcolor="#ffffff",
-    plot_bgcolor="#ffffff",
-    font=dict(color="#0f172a"),
-    dragmode=False,
-    xaxis=dict(
-        title="Harga (Rp)",
-        title_font=dict(color="#0f172a"),
-        tickfont=dict(color="#334155"),
-        showgrid=True,
-        gridcolor="#f1f5f9",
-        fixedrange=True,
-        tickprefix="Rp ",
-        range=[0, max_exp_val * 1.28] if max_exp_val > 0 else None,
-    ),
-    yaxis=dict(
-        autorange="reversed",
-        title="",
-        tickfont=dict(color="#0f172a"),
-        fixedrange=True,
-    ),
-)
-
+                        height=300,
+                        margin={"r": 80, "t": 10, "l": 10, "b": 10},
+                        separators=".,",
+                        paper_bgcolor="#ffffff",
+                        plot_bgcolor="#ffffff",
+                        font=dict(color="#0f172a"),
+                        dragmode=False,
+                        xaxis=dict(
+                            title="Harga (Rp)",
+                            title_font=dict(color="#0f172a"),
+                            tickfont=dict(color="#334155"),
+                            showgrid=True,
+                            gridcolor="#f1f5f9",
+                            fixedrange=True,
+                            tickprefix="Rp ",
+                            range=[0, max_exp_val * 1.28] if max_exp_val > 0 else None,
+                        ),
+                        yaxis=dict(
+                            autorange="reversed",
+                            title="",
+                            tickfont=dict(color="#0f172a"),
+                            fixedrange=True,
+                        ),
+                    )
                     st.plotly_chart(fig_exp, width="stretch", config=STATIC_PLOT_CONFIG)
                 else:
                     st.info("Data komoditas termahal belum tersedia.")
@@ -745,18 +745,26 @@ with tab1:
                         height=300,
                         margin={"r": 80, "t": 10, "l": 10, "b": 10},
                         separators=".,",
-                        paper_bgcolor="rgba(0,0,0,0)",
-                        plot_bgcolor="rgba(0,0,0,0)",
+                        paper_bgcolor="#ffffff",
+                        plot_bgcolor="#ffffff",
+                        font=dict(color="#0f172a"),
                         dragmode=False,
                         xaxis=dict(
                             title="Harga (Rp)",
+                            title_font=dict(color="#0f172a"),
+                            tickfont=dict(color="#334155"),
                             showgrid=True,
                             gridcolor="#f1f5f9",
                             fixedrange=True,
                             tickprefix="Rp ",
                             range=[0, max_chp_val * 1.28] if max_chp_val > 0 else None,
                         ),
-                        yaxis=dict(autorange="reversed", title="", fixedrange=True),
+                        yaxis=dict(
+                            autorange="reversed",
+                            title="",
+                            tickfont=dict(color="#0f172a"),
+                            fixedrange=True,
+                        ),
                     )
                     st.plotly_chart(fig_chp, width="stretch", config=STATIC_PLOT_CONFIG)
                 else:
@@ -772,7 +780,7 @@ with tab1:
     with st.container(border=True):
         w_col1, w_col2 = st.columns([3, 1])
         with w_col1:
-            st.markdown("#### Barang Paling Naik & Paling Turun Hari")
+            st.markdown("#### Barang Paling Naik & Paling Turun Hari Ini")
         with w_col2:
             daily_metric_mode = st.radio(
                 "Urutkan Menurut:",
@@ -888,442 +896,4 @@ with tab1:
                 else:
                     st.info("Tidak ada barang yang mengalami penurunan harga berarti.")
         else:
-            st.info("Data pembanding harian belum mencukupi. Pastikan rentang tanggal memiliki minimal 2 hari berbeda.")
-
-    st.markdown("<div style='margin-bottom: 20px;'></div>", unsafe_allow_html=True)
-
-    # ==========================================
-    # VISUALISASI 3: PERBANDINGAN HARGA PER KELOMPOK BARANG (KATEGORI)
-    # ==========================================
-    with st.container(border=True):
-        st.markdown("#### Grafik Harga per Kategori")
-        st.caption("Menampilkan rata-rata harga per satuan pada masing-masing kelompok kebutuhan pokok pada tanggal terbaru.")
-
-        df_cat_latest = latest.copy()
-        if not df_cat_latest.empty:
-            df_cat_latest["Kelompok Barang"] = df_cat_latest["commodity"].apply(map_commodity_category)
-
-            df_cat_prev = df[df["tanggal"].dt.date == date_prev_calc].copy()
-            df_cat_prev["Kelompok Barang"] = df_cat_prev["commodity"].apply(map_commodity_category)
-
-            cat_now_grp = (
-                df_cat_latest.groupby("Kelompok Barang", as_index=False)
-                .agg(rata_harga=("price", "mean"), jumlah_barang=("commodity", "nunique"))
-            )
-            cat_prev_grp = (
-                df_cat_prev.groupby("Kelompok Barang", as_index=False)["price"]
-                .mean()
-                .rename(columns={"price": "rata_harga_lalu"})
-            )
-
-            cat_summary = pd.merge(cat_now_grp, cat_prev_grp, on="Kelompok Barang", how="left")
-            cat_summary = cat_summary.sort_values(by="rata_harga", ascending=False).reset_index(drop=True)
-
-            def format_cat_label(row):
-                hrg_str = f"Rp {row['rata_harga']:,.0f}".replace(",", ".")
-                if pd.notna(row["rata_harga_lalu"]) and row["rata_harga_lalu"] > 0:
-                    pct_chg = ((row["rata_harga"] - row["rata_harga_lalu"]) / row["rata_harga_lalu"]) * 100
-                    if pct_chg > 0.05:
-                        return f"{hrg_str} (Naik +{pct_chg:.1f}%)"
-                    elif pct_chg < -0.05:
-                        return f"{hrg_str} (Turun {pct_chg:.1f}%)"
-                return f"{hrg_str} (Stabil)"
-
-            cat_summary["label_kategori"] = cat_summary.apply(format_cat_label, axis=1)
-
-            max_cat_val = cat_summary["rata_harga"].max()
-            fig_cat = px.bar(
-                cat_summary,
-                x="rata_harga",
-                y="Kelompok Barang",
-                orientation="h",
-                text="label_kategori",
-                template="plotly_white",
-                labels={"rata_harga": "Rata-Rata Harga (Rp)", "Kelompok Barang": "Kelompok Barang"},
-                color_discrete_sequence=["#059669"],
-            )
-            fig_cat.update_traces(
-                textposition="outside",
-                cliponaxis=False,
-                textfont=dict(size=11, color="#0f172a"),
-            )
-            fig_cat.update_layout(
-                height=340,
-                margin={"r": 120, "t": 15, "l": 15, "b": 15},
-                separators=".,",
-                paper_bgcolor="rgba(0,0,0,0)",
-                plot_bgcolor="rgba(0,0,0,0)",
-                dragmode=False,
-                xaxis=dict(
-                    showgrid=True,
-                    gridcolor="#e2e8f0",
-                    fixedrange=True,
-                    tickprefix="Rp ",
-                    range=[0, max_cat_val * 1.28] if pd.notna(max_cat_val) and max_cat_val > 0 else None,
-                ),
-                yaxis=dict(autorange="reversed", title="", fixedrange=True),
-            )
-            st.plotly_chart(fig_cat, width="stretch", config=STATIC_PLOT_CONFIG)
-        else:
-            st.info("Data kelompok barang tidak tersedia pada periode ini.")
-
-    st.markdown("<div style='margin-bottom: 20px;'></div>", unsafe_allow_html=True)
-
-    # ==========================================
-    # VISUALISASI 4: TOP 10 KABUPATEN / KOTA PER KOMODITAS
-    # ==========================================
-    with st.container(border=True):
-        st.markdown("#### Grafik Top 10 Kabupaten / Kota Berdasarkan Komoditas")
-
-        df_reg_top10 = df_filtered[~df_filtered["region"].str.contains("Jawa Timur|Provinsi", case=False, na=False)].copy()
-
-        if not df_reg_top10.empty:
-            df_reg_top10["region_clean"] = df_reg_top10["region"].apply(clean_region_name)
-            df_reg_top10["commodity_clean"] = df_reg_top10["commodity"].apply(clean_comm_name)
-
-            avail_comms_top10 = sorted(df_reg_top10["commodity_clean"].dropna().unique().tolist())
-
-            if avail_comms_top10:
-                f_col1, f_col2 = st.columns([3, 1])
-                with f_col1:
-                    selected_top10_comm = st.selectbox(
-                        "Pilih Komoditas:",
-                        options=avail_comms_top10,
-                        key="top10_comm_filter",
-                    )
-                with f_col2:
-                    sort_order_top10 = st.radio(
-                        "Urutkan Berdasarkan:",
-                        options=["Harga Tertinggi", "Harga Termurah"],
-                        horizontal=True,
-                        key="top10_sort_order",
-                    )
-
-                df_comm_top10 = df_reg_top10[df_reg_top10["commodity_clean"] == selected_top10_comm].copy()
-                target_date_top10 = df_comm_top10["tanggal"].max() if not df_comm_top10.empty else df_reg_top10["tanggal"].max()
-                df_target_top10 = df_comm_top10[df_comm_top10["tanggal"] == target_date_top10]
-
-                df_grouped_top10 = df_target_top10.groupby("region_clean", as_index=False)["price"].mean().dropna(subset=["price"])
-
-                is_ascending = sort_order_top10 == "Harga Termurah"
-                df_top10_chart = df_grouped_top10.sort_values(by="price", ascending=is_ascending).head(10)
-
-                if not df_top10_chart.empty:
-                    df_top10_chart["label_rp"] = df_top10_chart["price"].apply(
-                        lambda x: f"Rp {x:,.0f}".replace(",", ".")
-                    )
-                    bar_color = "#2563eb" if sort_order_top10 == "Harga Tertinggi" else "#059669"
-
-                    st.caption(
-                        f"Menampilkan 10 Kabupaten / Kota dengan **{sort_order_top10.lower()}** untuk **{selected_top10_comm}** per tanggal **{target_date_top10.strftime('%d %b %Y')}**"
-                    )
-
-                    fig_top10_reg = px.bar(
-                        df_top10_chart,
-                        x="price",
-                        y="region_clean",
-                        orientation="h",
-                        text="label_rp",
-                        template="plotly_white",
-                        labels={"price": "Harga (Rp)", "region_clean": "Kabupaten / Kota"},
-                        color_discrete_sequence=[bar_color],
-                    )
-                    max_val = df_top10_chart["price"].max()
-                    fig_top10_reg.update_traces(
-                        textposition="outside",
-                        cliponaxis=False,
-                        textfont=dict(size=11, color="#0f172a"),
-                    )
-                    fig_top10_reg.update_layout(
-                        height=380,
-                        margin={"r": 70, "t": 15, "l": 15, "b": 15},
-                        separators=".,",
-                        paper_bgcolor="rgba(0,0,0,0)",
-                        plot_bgcolor="rgba(0,0,0,0)",
-                        dragmode=False,
-                        xaxis=dict(
-                            showgrid=True,
-                            gridcolor="#e2e8f0",
-                            fixedrange=True,
-                            tickprefix="Rp ",
-                            range=[0, max_val * 1.18] if pd.notna(max_val) and max_val > 0 else None,
-                        ),
-                        yaxis=dict(autorange="reversed", title="", fixedrange=True),
-                    )
-                    st.plotly_chart(fig_top10_reg, width="stretch", config=STATIC_PLOT_CONFIG)
-                else:
-                    st.info("Data wilayah untuk komoditas ini tidak tersedia pada tanggal terpilih.")
-            else:
-                st.warning("Belum ada data komoditas yang tersedia untuk difilter.")
-        else:
-            st.warning("Data rincian Kabupaten / Kota belum tersedia di database.")
-
-    st.markdown("<div style='margin-bottom: 24px;'></div>", unsafe_allow_html=True)
-    st.markdown("---")
-    st.markdown("### Data Rincian (Tabel Lengkap)")
-    st.caption("Tabel di bawah ini menyajikan angka detail sebagai pelengkap grafik di atas.")
-
-    # ==========================================
-    # TABEL 1 (DI BAWAH): PERBANDINGAN HARGA RATA-RATA JAWA TIMUR
-    # ==========================================
-    with st.container(border=True):
-        lbl_curr = date_curr_calc.strftime("%d/%m/%Y")
-        lbl_prev = date_prev_calc.strftime("%d/%m/%Y")
-
-        st.markdown("#### Tabel Perbandingan Harga Rata-Rata Bahan Pokok Jawa Timur")
-        st.caption(f"Perbandingan perubahan harga antara tanggal **{lbl_prev}** dan **{lbl_curr}**")
-
-        df_curr = df[df["tanggal"].dt.date == date_curr_calc].groupby("commodity", as_index=False)["price"].mean()
-        df_curr.rename(columns={"price": "price_curr"}, inplace=True)
-
-        df_prev = df[df["tanggal"].dt.date == date_prev_calc].groupby("commodity", as_index=False)["price"].mean()
-        df_prev.rename(columns={"price": "price_prev"}, inplace=True)
-
-        df_prov_merged = pd.merge(df_curr, df_prev, on="commodity", how="outer")
-
-        if not df_prov_merged.empty:
-            df_prov_merged = df_prov_merged.sort_values(by="commodity").reset_index(drop=True)
-            df_prov_merged["No"] = df_prov_merged.index + 1
-
-            def extract_unit(comm_name):
-                if "/" in str(comm_name):
-                    return str(comm_name).split("/")[-1].strip()
-                return "kg"
-
-            df_prov_merged["Satuan"] = df_prov_merged["commodity"].apply(extract_unit)
-            df_prov_merged["Nama Barang"] = df_prov_merged["commodity"]
-
-            def fmt_num(val):
-                if pd.isna(val) or val == 0:
-                    return "-"
-                return f"Rp {val:,.0f}".replace(",", ".")
-
-            def calc_change(row):
-                curr = row["price_curr"]
-                prev = row["price_prev"]
-                if pd.isna(curr) or pd.isna(prev):
-                    return "-"
-                diff = curr - prev
-                if diff > 0:
-                    return f"🔴 Naik +Rp {diff:,.0f}".replace(",", ".")
-                elif diff < 0:
-                    return f"🟢 Turun -Rp {abs(diff):,.0f}".replace(",", ".")
-                else:
-                    return "⚪ Tetap (Rp 0)"
-
-            col_prev_name = f"Harga ({lbl_prev})"
-            col_curr_name = f"Harga ({lbl_curr})"
-            if col_prev_name == col_curr_name:
-                col_prev_name += " (Awal)"
-                col_curr_name += " (Akhir)"
-
-            df_prov_merged[col_prev_name] = df_prov_merged["price_prev"].apply(fmt_num)
-            df_prov_merged[col_curr_name] = df_prov_merged["price_curr"].apply(fmt_num)
-            df_prov_merged["Status Perubahan"] = df_prov_merged.apply(calc_change, axis=1)
-
-            cols_show = ["No", "Nama Barang", "Satuan", col_prev_name, col_curr_name, "Status Perubahan"]
-
-            st.dataframe(
-                df_prov_merged[cols_show],
-                column_config={
-                    "No": st.column_config.NumberColumn("No", width="small"),
-                    "Nama Barang": st.column_config.TextColumn("Nama Barang", width="large"),
-                    "Satuan": st.column_config.TextColumn("Satuan", width="small"),
-                    col_prev_name: st.column_config.TextColumn(col_prev_name, width="medium"),
-                    col_curr_name: st.column_config.TextColumn(col_curr_name, width="medium"),
-                    "Status Perubahan": st.column_config.TextColumn("Status Perubahan", width="medium"),
-                },
-                width="stretch",
-                hide_index=True,
-                height=360,
-            )
-        else:
-            st.info("Data tidak ditemukan untuk perbandingan tanggal yang dipilih.")
-
-    st.markdown("<div style='margin-bottom: 20px;'></div>", unsafe_allow_html=True)
-
-    # ==========================================
-    # TABEL 2 (DI BAWAH): DETAIL HARGA PER KABUPATEN / KOTA
-    # ==========================================
-    with st.container(border=True):
-        st.markdown("#### Tabel Harga per Kabupaten / Kota (38 Wilayah)")
-
-        df_reg_all = df_filtered[~df_filtered["region"].str.contains("Jawa Timur|Provinsi", case=False, na=False)].copy()
-
-        if not df_reg_all.empty:
-            df_reg_all["region_clean"] = df_reg_all["region"].apply(clean_region_name)
-            df_reg_all["commodity_clean"] = df_reg_all["commodity"].apply(clean_comm_name)
-
-            avail_comms_tab1 = sorted(df_reg_all["commodity_clean"].dropna().unique().tolist())
-
-            if avail_comms_tab1:
-                selected_detail_comm = st.selectbox(
-                    "Pilih Nama Barang untuk Melihat Harga di Semua Kabupaten / Kota:",
-                    options=avail_comms_tab1,
-                    key="detail_comm_tab1_fix38",
-                )
-
-                df_comm_reg = df_reg_all[df_reg_all["commodity_clean"] == selected_detail_comm].copy()
-                target_date_tab1 = df_comm_reg["tanggal"].max() if not df_comm_reg.empty else df_reg_all["tanggal"].max()
-                df_target_date = df_comm_reg[df_comm_reg["tanggal"] == target_date_tab1]
-
-                df_latest_per_reg = df_target_date.groupby("region_clean", as_index=False)["price"].mean()
-                df_master = pd.DataFrame({"region_clean": [clean_region_name(w) for w in MASTER_38_WILAYAH]})
-                df_merged = pd.merge(df_master, df_latest_per_reg[["region_clean", "price"]], on="region_clean", how="left")
-                df_merged.rename(columns={"region_clean": "Kabupaten / Kota", "price": "Harga Rata-Rata"}, inplace=True)
-
-                df_comm_display = df_merged.sort_values(by="Harga Rata-Rata", ascending=False, na_position="last").reset_index(drop=True)
-                valid_count = len(df_comm_display.dropna(subset=["Harga Rata-Rata"]))
-                st.caption(f"Tanggal Data: **{target_date_tab1.strftime('%d %b %Y') if pd.notna(target_date_tab1) else '-'}** | Wilayah Terdata: **{valid_count} dari 38 Wilayah**")
-
-                st.dataframe(
-                    df_comm_display[["Kabupaten / Kota", "Harga Rata-Rata"]],
-                    column_config={
-                        "Kabupaten / Kota": st.column_config.TextColumn("Kabupaten / Kota", width="medium"),
-                        "Harga Rata-Rata": st.column_config.NumberColumn("Harga Rata-Rata", format="Rp %,.0f", width="small"),
-                    },
-                    width="stretch",
-                    hide_index=True,
-                    height=360,
-                )
-            else:
-                st.warning("Belum ada data komoditas per kabupaten/kota yang tersedia.")
-        else:
-            st.warning("Data rincian Kabupaten / Kota belum tersedia di database.")
-
-# ------------------------------------------
-# TAB 3: BANDINGKAN DUA WILAYAH
-# ------------------------------------------
-with tab3:
-    st.markdown("### Perbandingan Antar Wilayah")
-    st.caption("Pilih dua daerah di bawah ini untuk membandingkan harga barang pokok secara langsung.")
-
-    all_regs = sorted(latest["region"].unique().tolist())
-    if len(all_regs) >= 2:
-        with st.container(border=True):
-            k1, k2 = st.columns(2)
-            with k1:
-                city_a = st.selectbox("Wilayah Pertama:", options=all_regs, index=0, key="tab3_city_a")
-            with k2:
-                default_b_idx = 1 if len(all_regs) > 1 else 0
-                city_b = st.selectbox("Wilayah Kedua:", options=all_regs, index=default_b_idx, key="tab3_city_b")
-
-            kat_options = ["Semua Kelompok"] + list(CATEGORY_MAPPING.keys())
-            selected_tab3_cat = st.selectbox("Filter Kelompok Barang:", options=kat_options, key="tab3_cat_filter")
-
-        if city_a == city_b:
-            st.warning("Silakan pilih dua wilayah yang berbeda untuk dibandingkan.")
-        else:
-            latest_a = latest[latest["region"] == city_a].copy()
-            latest_b = latest[latest["region"] == city_b].copy()
-
-            if selected_tab3_cat != "Semua Kelompok":
-                keywords = CATEGORY_MAPPING[selected_tab3_cat]
-                pattern = "|".join(keywords)
-                latest_a = latest_a[latest_a["commodity"].str.contains(pattern, case=False, na=False)]
-                latest_b = latest_b[latest_b["commodity"].str.contains(pattern, case=False, na=False)]
-
-            top10_a = latest_a.groupby("commodity", as_index=False)["price"].mean().sort_values(by="price", ascending=False).head(10)
-            top10_b = latest_b.groupby("commodity", as_index=False)["price"].mean().sort_values(by="price", ascending=False).head(10)
-
-            with st.container(border=True):
-                st.markdown(f"#### Grafik 10 Barang Termahal di Masing-Masing Wilayah ({selected_tab3_cat})")
-
-                shared_max_t3 = max(
-                    top10_a["price"].max() if not top10_a.empty else 0,
-                    top10_b["price"].max() if not top10_b.empty else 0,
-                ) * 1.25
-
-                g_col1, g_col2 = st.columns(2)
-
-                with g_col1:
-                    if not top10_a.empty:
-                        top10_a["label_rp"] = top10_a["price"].apply(lambda x: f"Rp {x:,.0f}".replace(",", "."))
-                        fig_a = px.bar(
-                            top10_a,
-                            x="price",
-                            y="commodity",
-                            orientation="h",
-                            text="label_rp",
-                            title=f"<b>{city_a}</b>",
-                            template="plotly_white",
-                            color_discrete_sequence=["#059669"],
-                        )
-                        fig_a.update_traces(
-                            textposition="outside",
-                            cliponaxis=False,
-                            textfont=dict(size=10.5, color="#0f172a"),
-                        )
-                        fig_a.update_layout(
-                            height=400,
-                            margin={"r": 75, "t": 40, "l": 15, "b": 15},
-                            separators=".,",
-                            paper_bgcolor="rgba(0,0,0,0)",
-                            plot_bgcolor="rgba(0,0,0,0)",
-                            dragmode=False,
-                            xaxis=dict(title="Harga (Rp)", fixedrange=True, tickprefix="Rp ", range=[0, shared_max_t3]),
-                            yaxis=dict(title="", autorange="reversed", fixedrange=True),
-                        )
-                        st.plotly_chart(fig_a, width="stretch", config=STATIC_PLOT_CONFIG)
-                    else:
-                        st.info(f"Tidak ada data barang untuk {city_a}")
-
-                with g_col2:
-                    if not top10_b.empty:
-                        top10_b["label_rp"] = top10_b["price"].apply(lambda x: f"Rp {x:,.0f}".replace(",", "."))
-                        fig_b = px.bar(
-                            top10_b,
-                            x="price",
-                            y="commodity",
-                            orientation="h",
-                            text="label_rp",
-                            title=f"<b>{city_b}</b>",
-                            template="plotly_white",
-                            color_discrete_sequence=["#2563eb"],
-                        )
-                        fig_b.update_traces(
-                            textposition="outside",
-                            cliponaxis=False,
-                            textfont=dict(size=10.5, color="#0f172a"),
-                        )
-                        fig_b.update_layout(
-                            height=400,
-                            margin={"r": 75, "t": 40, "l": 15, "b": 15},
-                            separators=".,",
-                            paper_bgcolor="rgba(0,0,0,0)",
-                            plot_bgcolor="rgba(0,0,0,0)",
-                            dragmode=False,
-                            xaxis=dict(title="Harga (Rp)", fixedrange=True, tickprefix="Rp ", range=[0, shared_max_t3]),
-                            yaxis=dict(title="", autorange="reversed", fixedrange=True),
-                        )
-                        st.plotly_chart(fig_b, width="stretch", config=STATIC_PLOT_CONFIG)
-                    else:
-                        st.info(f"Tidak ada data barang untuk {city_b}")
-
-            st.markdown("<div style='margin-bottom: 24px;'></div>", unsafe_allow_html=True)
-            st.markdown("---")
-
-            df_a_full = latest_a.groupby("commodity")["price"].mean()
-            df_b_full = latest_b.groupby("commodity")["price"].mean()
-
-            comp_df = pd.DataFrame({"Harga di " + city_a: df_a_full, "Harga di " + city_b: df_b_full}).dropna()
-
-            if not comp_df.empty:
-                comp_df["Selisih Harga (Rp)"] = comp_df["Harga di " + city_a] - comp_df["Harga di " + city_b]
-                comp_df["Selisih (%)"] = (comp_df["Selisih Harga (Rp)"] / comp_df["Harga di " + city_b]) * 100
-                comp_df.index.name = "Nama Barang"
-
-                st.markdown("#### Tabel Perbandingan Harga Barang yang Sama")
-                st.dataframe(
-                    comp_df.style.format(
-                        {
-                            "Harga di " + city_a: "Rp {:,.0f}",
-                            "Harga di " + city_b: "Rp {:,.0f}",
-                            "Selisih Harga (Rp)": "Rp {:+,.0f}",
-                            "Selisih (%)": "{:+.1f}%",
-                        }
-                    ),
-                    width="stretch",
-                )
-            else:
-                st.info("Tidak ada barang yang sama untuk dibandingkan pada tabel.")
+            st.info("Data pembanding harian belum mencukupi untuk tanggal yang dipilih.")

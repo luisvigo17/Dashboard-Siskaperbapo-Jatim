@@ -52,13 +52,13 @@ def make_driver(headless=True):
     else:
         driver = webdriver.Chrome(options=options)
 
-    driver.set_page_load_timeout(50)
+    driver.set_page_load_timeout(60)
     return driver
 
 
 def wait_page(driver):
-    WebDriverWait(driver, 40).until(EC.presence_of_element_located((By.TAG_NAME, "body")))
-    WebDriverWait(driver, 40).until(lambda d: len(d.find_elements(By.TAG_NAME, "select")) > 0)
+    WebDriverWait(driver, 60).until(EC.presence_of_element_located((By.TAG_NAME, "body")))
+    WebDriverWait(driver, 60).until(lambda d: len(d.find_elements(By.TAG_NAME, "select")) > 0)
 
 
 def find_commodity_select(driver):
@@ -184,8 +184,8 @@ def scrape_one(driver, commodity_value, commodity_text, target_date, retries=3):
             set_date(driver, target_date)
             click_refresh(driver)
 
-            # Memperpanjang durasi tunggu hingga 20 detik
-            WebDriverWait(driver, 20).until(lambda d: len(extract_region_table(d)) >= 1)
+            # Memperpanjang durasi tunggu hingga 30 detik
+            WebDriverWait(driver, 30).until(lambda d: len(extract_region_table(d)) >= 1)
             time.sleep(0.5)
             rows = extract_region_table(driver)
             if not rows:

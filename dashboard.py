@@ -4,14 +4,13 @@ import os
 import re
 import subprocess
 import sys
+import zipfile
 import numpy as np
 import pandas as pd
 import plotly.express as px
 import plotly.graph_objects as go
 import requests
 import streamlit as st
-import os
-import zipfile
 
 DB_PATH = "data/siskaperbapo.db"
 ZIP_PATH = "siskaperbapo.zip"  # Sesuai posisi saat ini di folder luar GitHub
@@ -20,7 +19,6 @@ if (not os.path.exists(DB_PATH) or os.path.getsize(DB_PATH) < 1000) and os.path.
     os.makedirs("data", exist_ok=True)
     with zipfile.ZipFile(ZIP_PATH, "r") as z:
         z.extractall("data")
-
 
 from db import DB_PATH, dimensions, load_prices
 
@@ -35,12 +33,16 @@ st.set_page_config(
 )
 
 # ==========================================
-# 2. INJEKSI STYLES (BERSIH & MODERN)
+# 2. INJEKSI STYLES (BERSIH, RAPI & TERKUNCI LIGHT MODE)
 # ==========================================
 st.markdown(
     """
 <style>
     @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@300;400;500;600;700&display=swap');
+
+    :root {
+        color-scheme: light !important;
+    }
 
     html, body, [class*="css"], [class*="st-"], button, input, select, textarea {
         font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif !important;
@@ -49,13 +51,18 @@ st.markdown(
 
     h1, h2, h3, h4, h5, h6, .web-title, .web-hero-title {
         font-family: 'Plus Jakarta Sans', sans-serif !important;
+        color: #0f172a !important;
     }
 
     #MainMenu, footer, header {visibility: hidden;}
 
-    /* Latar Belakang Utama Website */
+    /* Latar Belakang & Teks Utama Light Mode */
     .stApp {
-        background-color: #f8fafc;
+        background-color: #f8fafc !important;
+        color: #0f172a !important;
+    }
+    .stApp p, .stApp span, .stApp label, .stApp li, .stApp div[data-testid="stCaptionContainer"] {
+        color: #334155;
     }
 
     .block-container {
@@ -72,10 +79,70 @@ st.markdown(
     ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 99px; }
     ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
 
-    /* Sidebar Styling */
+    /* Sidebar Styling Light Mode */
     div[data-testid="stSidebar"] {
-        background-color: #ffffff;
-        border-right: 1px solid #e2e8f0;
+        background-color: #ffffff !important;
+        border-right: 1px solid #e2e8f0 !important;
+    }
+    div[data-testid="stSidebar"] h1,
+    div[data-testid="stSidebar"] h2,
+    div[data-testid="stSidebar"] h3,
+    div[data-testid="stSidebar"] p,
+    div[data-testid="stSidebar"] label,
+    div[data-testid="stSidebar"] span {
+        color: #0f172a !important;
+    }
+
+    /* Tombol, Dropdown, Input & Popover Light Mode */
+    div[data-testid="stSidebar"] button {
+        background-color: #ffffff !important;
+        color: #0f172a !important;
+        border: 1px solid #cbd5e1 !important;
+        border-radius: 8px !important;
+        font-weight: 600 !important;
+    }
+    div[data-testid="stSidebar"] button span {
+        color: #0f172a !important;
+    }
+    div[data-testid="stSidebar"] button:hover {
+        background-color: #ecfdf5 !important;
+        border-color: #059669 !important;
+        color: #065f46 !important;
+    }
+    div[data-baseweb="select"] > div,
+    div[data-baseweb="input"] > div,
+    div[data-testid="stDateInput"] input,
+    div[data-baseweb="popover"] > div,
+    ul[role="listbox"] {
+        background-color: #ffffff !important;
+        color: #0f172a !important;
+        border-color: #cbd5e1 !important;
+    }
+    div[data-baseweb="select"] span,
+    div[data-baseweb="select"] svg,
+    ul[role="listbox"] li {
+        color: #0f172a !important;
+        fill: #0f172a !important;
+    }
+    div[data-baseweb="tag"] {
+        background-color: #ecfdf5 !important;
+        border: 1px solid #a7f3d0 !important;
+        color: #065f46 !important;
+    }
+    div[data-baseweb="tag"] span {
+        color: #065f46 !important;
+    }
+
+    /* Radio Button */
+    div[data-testid="stRadio"] label span {
+        color: #0f172a !important;
+    }
+
+    /* Kotak Container Berborder */
+    div[data-testid="stVerticalBlockBorderWrapper"] {
+        background-color: #ffffff !important;
+        border: 1px solid #e2e8f0 !important;
+        border-radius: 12px !important;
     }
 
     /* Hero Banner Header Modern */
@@ -96,7 +163,7 @@ st.markdown(
         min-height: 175px;
     }
     .web-hero-welcome {
-        color: #059669;
+        color: #059669 !important;
         font-size: 13px;
         font-weight: 800;
         margin-bottom: 6px;
@@ -112,7 +179,7 @@ st.markdown(
         margin: 0 0 8px 0;
     }
     .web-hero-desc {
-        color: #475569;
+        color: #475569 !important;
         font-size: 14px;
         max-width: 560px;
         line-height: 1.55;
@@ -122,7 +189,7 @@ st.markdown(
     .web-hero-quote {
         max-width: 310px;
         text-align: right;
-        background: rgba(15, 23, 42, 0.5);
+        background: rgba(15, 23, 42, 0.55);
         backdrop-filter: blur(8px);
         padding: 15px 18px;
         border-radius: 12px;
@@ -132,7 +199,7 @@ st.markdown(
         font-size: 13px;
         font-weight: 500;
         line-height: 1.45;
-        color: #ffffff;
+        color: #ffffff !important;
         font-style: italic;
     }
     .web-hero-quote-line {
@@ -169,21 +236,21 @@ st.markdown(
 
     /* Kartu Angka Utama */
     div[data-testid="stMetric"] {
-        background: #ffffff;
-        border: 1px solid #e2e8f0;
-        border-top: 4px solid #059669;
+        background: #ffffff !important;
+        border: 1px solid #e2e8f0 !important;
+        border-top: 4px solid #059669 !important;
         padding: 14px 18px !important;
         border-radius: 12px;
         box-shadow: 0 2px 10px rgba(15, 23, 42, 0.03);
     }
-    div[data-testid="stMetricLabel"] {
+    div[data-testid="stMetricLabel"], div[data-testid="stMetricLabel"] p {
         color: #64748b !important;
         font-size: 11px !important;
         font-weight: 700 !important;
         text-transform: uppercase;
         letter-spacing: 0.5px;
     }
-    div[data-testid="stMetricValue"] {
+    div[data-testid="stMetricValue"], div[data-testid="stMetricValue"] div {
         color: #0f172a !important;
         font-size: 20px !important;
         font-weight: 800 !important;
@@ -203,19 +270,19 @@ st.markdown(
     }
     .stTabs [data-baseweb="tab"] {
         height: 40px;
-        background-color: #ffffff;
+        background-color: #ffffff !important;
         border-radius: 10px;
-        border: 1px solid #e2e8f0;
-        color: #64748b;
+        border: 1px solid #e2e8f0 !important;
+        color: #64748b !important;
         padding: 0 24px;
         white-space: nowrap;
         font-size: 13px;
         font-weight: 600;
     }
     .stTabs [data-baseweb="tab"]:hover {
-        background-color: #ecfdf5;
-        color: #065f46;
-        border-color: #a7f3d0;
+        background-color: #ecfdf5 !important;
+        color: #065f46 !important;
+        border-color: #a7f3d0 !important;
     }
     .stTabs [aria-selected="true"] {
         background-color: #059669 !important;
@@ -225,7 +292,7 @@ st.markdown(
 
     /* Container Dataframe & Table */
     div[data-testid="stTable"], div[data-testid="stDataFrame"] {
-        background-color: #ffffff;
+        background-color: #ffffff !important;
         border-radius: 10px;
         border: 1px solid #e2e8f0;
         overflow: hidden;
@@ -284,6 +351,41 @@ def map_commodity_category(comm_str):
     return "Kebutuhan Lainnya"
 
 
+def apply_light_plot_theme(fig, height=300, right_margin=80, max_x=None, x_title="Harga (Rp)", mult=1.28, top_margin=15):
+    fig.update_traces(
+        textposition="outside",
+        cliponaxis=False,
+        textfont=dict(size=10.5, color="#0f172a"),
+    )
+    fig.update_layout(
+        height=height,
+        margin={"r": right_margin, "t": top_margin, "l": 12, "b": 12},
+        separators=".,",
+        paper_bgcolor="#ffffff",
+        plot_bgcolor="#ffffff",
+        font=dict(color="#0f172a", family="Inter, sans-serif"),
+        title_font=dict(color="#0f172a", size=14),
+        dragmode=False,
+        xaxis=dict(
+            title=x_title,
+            title_font=dict(color="#0f172a", size=12),
+            tickfont=dict(color="#334155", size=11),
+            showgrid=True,
+            gridcolor="#e2e8f0",
+            fixedrange=True,
+            tickprefix="Rp ",
+            range=[0, max_x * mult] if (max_x is not None and pd.notna(max_x) and max_x > 0) else None,
+        ),
+        yaxis=dict(
+            autorange="reversed",
+            title="",
+            tickfont=dict(color="#0f172a", size=11),
+            fixedrange=True,
+        ),
+    )
+    return fig
+
+
 commodities, regions, minmax = dimensions()
 today_date = date.today()
 min_d = pd.to_datetime(minmax[0]).date() if minmax and minmax[0] else date(2024, 1, 1)
@@ -335,8 +437,8 @@ with st.sidebar:
     with st.container(border=True):
         st.markdown("**Pembaruan Data**")
         st.markdown(
-            f"<span style='color:#059669; font-size: 12px; font-weight:600;'>Data Terhubung</span> <code style='font-size:10px; color:#64748b;'>{DB_PATH.name}</code><br>"
-            f"<span style='font-size: 11px; color:#64748b;'>Data terakhir di database: <b>{max_d.strftime('%d %b %Y')}</b></span>",
+            f"<span style='color:#059669; font-size: 12px; font-weight:600;'>Data Terhubung</span> <code style='font-size:10px; color:#64748b; background:#f1f5f9; padding:2px 5px; border-radius:4px;'>{DB_PATH.name}</code><br>"
+            f"<span style='font-size: 11px; color:#64748b;'>Data terakhir di database: <b style='color:#0f172a;'>{max_d.strftime('%d %b %Y')}</b></span>",
             unsafe_allow_html=True,
         )
 
@@ -538,7 +640,7 @@ with tab1:
 
     st.markdown("<div style='margin-bottom: 12px;'></div>", unsafe_allow_html=True)
 
-    # Baris 2: Kartu Khusus Harga Termahal & Termurah Hari Ini (Tidak Terpotong)
+    # Baris 2: Kartu Khusus Harga Termahal & Termurah Hari Ini
     k_max, k_min = st.columns(2)
 
     tgl_str_kpi = latest_date.strftime("%d %b %Y") if pd.notna(latest_date) else "-"
@@ -566,7 +668,7 @@ with tab1:
                     {clean_comm_name(high_comm)}
                 </div>
                 <div style="font-size:12px; color:#64748b; margin-top:2px;">
-                    Wilayah: <b>{clean_region_name(high_reg)}</b>
+                    Wilayah: <b style="color:#0f172a;">{clean_region_name(high_reg)}</b>
                 </div>
             </div>
             """,
@@ -594,7 +696,7 @@ with tab1:
                     {clean_comm_name(low_comm)}
                 </div>
                 <div style="font-size:12px; color:#64748b; margin-top:2px;">
-                    Wilayah: <b>{clean_region_name(low_reg)}</b>
+                    Wilayah: <b style="color:#0f172a;">{clean_region_name(low_reg)}</b>
                 </div>
             </div>
             """,
@@ -603,14 +705,13 @@ with tab1:
 
     st.markdown("<div style='margin-bottom: 20px;'></div>", unsafe_allow_html=True)
 
-        # ==========================================
+    # ==========================================
     # VISUALISASI 1: 5 KOMODITAS TERMAHAL & TERMURAH + FILTER WILAYAH
     # ==========================================
     with st.container(border=True):
         st.markdown("#### 5 Komoditas Termahal & Termurah")
         st.caption("Perbandingan lima barang dengan harga rata-rata tertinggi dan terendah pada tanggal terbaru.")
 
-        # Siapkan opsi filter Kabupaten/Kota
         df_v1_source = df_filtered[~df_filtered["region"].str.contains("Jawa Timur|Provinsi", case=False, na=False)].copy()
         if not df_v1_source.empty:
             df_v1_source["region_clean"] = df_v1_source["region"].apply(clean_region_name)
@@ -624,7 +725,6 @@ with tab1:
             key="v1_region_filter",
         )
 
-        # Saring data sesuai wilayah yang dipilih
         if selected_reg_v1 != "Semua Wilayah (Rata-Rata Jawa Timur)" and not df_v1_source.empty:
             df_v1_reg = df_v1_source[df_v1_source["region_clean"] == selected_reg_v1].copy()
         else:
@@ -656,7 +756,6 @@ with tab1:
                     top5_expensive["label_rp"] = top5_expensive["price"].apply(
                         lambda x: f"Rp {x:,.0f}".replace(",", ".")
                     )
-                    max_exp_val = top5_expensive["price"].max()
                     fig_exp = px.bar(
                         top5_expensive,
                         x="price",
@@ -666,27 +765,13 @@ with tab1:
                         template="plotly_white",
                         color_discrete_sequence=["#dc2626"],
                     )
-                    fig_exp.update_traces(
-                        textposition="outside",
-                        cliponaxis=False,
-                        textfont=dict(size=10.5, color="#0f172a"),
-                    )
-                    fig_exp.update_layout(
+                    fig_exp = apply_light_plot_theme(
+                        fig_exp,
                         height=300,
-                        margin={"r": 80, "t": 10, "l": 10, "b": 10},
-                        separators=".,",
-                        paper_bgcolor="rgba(0,0,0,0)",
-                        plot_bgcolor="rgba(0,0,0,0)",
-                        dragmode=False,
-                        xaxis=dict(
-                            title="Harga (Rp)",
-                            showgrid=True,
-                            gridcolor="#f1f5f9",
-                            fixedrange=True,
-                            tickprefix="Rp ",
-                            range=[0, max_exp_val * 1.28] if max_exp_val > 0 else None,
-                        ),
-                        yaxis=dict(autorange="reversed", title="", fixedrange=True),
+                        right_margin=80,
+                        max_x=top5_expensive["price"].max(),
+                        mult=1.28,
+                        top_margin=10,
                     )
                     st.plotly_chart(fig_exp, width="stretch", config=STATIC_PLOT_CONFIG)
                 else:
@@ -698,7 +783,6 @@ with tab1:
                     top5_cheapest["label_rp"] = top5_cheapest["price"].apply(
                         lambda x: f"Rp {x:,.0f}".replace(",", ".")
                     )
-                    max_chp_val = top5_cheapest["price"].max()
                     fig_chp = px.bar(
                         top5_cheapest,
                         x="price",
@@ -708,27 +792,13 @@ with tab1:
                         template="plotly_white",
                         color_discrete_sequence=["#059669"],
                     )
-                    fig_chp.update_traces(
-                        textposition="outside",
-                        cliponaxis=False,
-                        textfont=dict(size=10.5, color="#0f172a"),
-                    )
-                    fig_chp.update_layout(
+                    fig_chp = apply_light_plot_theme(
+                        fig_chp,
                         height=300,
-                        margin={"r": 80, "t": 10, "l": 10, "b": 10},
-                        separators=".,",
-                        paper_bgcolor="rgba(0,0,0,0)",
-                        plot_bgcolor="rgba(0,0,0,0)",
-                        dragmode=False,
-                        xaxis=dict(
-                            title="Harga (Rp)",
-                            showgrid=True,
-                            gridcolor="#f1f5f9",
-                            fixedrange=True,
-                            tickprefix="Rp ",
-                            range=[0, max_chp_val * 1.28] if max_chp_val > 0 else None,
-                        ),
-                        yaxis=dict(autorange="reversed", title="", fixedrange=True),
+                        right_margin=80,
+                        max_x=top5_cheapest["price"].max(),
+                        mult=1.28,
+                        top_margin=10,
                     )
                     st.plotly_chart(fig_chp, width="stretch", config=STATIC_PLOT_CONFIG)
                 else:
@@ -739,12 +809,12 @@ with tab1:
     st.markdown("<div style='margin-bottom: 20px;'></div>", unsafe_allow_html=True)
 
     # ==========================================
-    # VISUALISASI 2: DAFTAR PERUBAHAN HARGA HARI INI (KONSEP KARTU RAMAH AWAM)
+    # VISUALISASI 2: DAFTAR PERUBAHAN HARGA HARI INI (KONSEP KARTU)
     # ==========================================
     with st.container(border=True):
         w_col1, w_col2 = st.columns([3, 1])
         with w_col1:
-            st.markdown("#### Barang Paling Naik & Paling Turun Hari")
+            st.markdown("#### Barang Paling Naik & Paling Turun Hari Ini")
         with w_col2:
             daily_metric_mode = st.radio(
                 "Urutkan Menurut:",
@@ -903,7 +973,6 @@ with tab1:
 
             cat_summary["label_kategori"] = cat_summary.apply(format_cat_label, axis=1)
 
-            max_cat_val = cat_summary["rata_harga"].max()
             fig_cat = px.bar(
                 cat_summary,
                 x="rata_harga",
@@ -914,26 +983,14 @@ with tab1:
                 labels={"rata_harga": "Rata-Rata Harga (Rp)", "Kelompok Barang": "Kelompok Barang"},
                 color_discrete_sequence=["#059669"],
             )
-            fig_cat.update_traces(
-                textposition="outside",
-                cliponaxis=False,
-                textfont=dict(size=11, color="#0f172a"),
-            )
-            fig_cat.update_layout(
+            fig_cat = apply_light_plot_theme(
+                fig_cat,
                 height=340,
-                margin={"r": 120, "t": 15, "l": 15, "b": 15},
-                separators=".,",
-                paper_bgcolor="rgba(0,0,0,0)",
-                plot_bgcolor="rgba(0,0,0,0)",
-                dragmode=False,
-                xaxis=dict(
-                    showgrid=True,
-                    gridcolor="#e2e8f0",
-                    fixedrange=True,
-                    tickprefix="Rp ",
-                    range=[0, max_cat_val * 1.28] if pd.notna(max_cat_val) and max_cat_val > 0 else None,
-                ),
-                yaxis=dict(autorange="reversed", title="", fixedrange=True),
+                right_margin=130,
+                max_x=cat_summary["rata_harga"].max(),
+                x_title="Rata-Rata Harga (Rp)",
+                mult=1.30,
+                top_margin=15,
             )
             st.plotly_chart(fig_cat, width="stretch", config=STATIC_PLOT_CONFIG)
         else:
@@ -1000,27 +1057,13 @@ with tab1:
                         labels={"price": "Harga (Rp)", "region_clean": "Kabupaten / Kota"},
                         color_discrete_sequence=[bar_color],
                     )
-                    max_val = df_top10_chart["price"].max()
-                    fig_top10_reg.update_traces(
-                        textposition="outside",
-                        cliponaxis=False,
-                        textfont=dict(size=11, color="#0f172a"),
-                    )
-                    fig_top10_reg.update_layout(
+                    fig_top10_reg = apply_light_plot_theme(
+                        fig_top10_reg,
                         height=380,
-                        margin={"r": 70, "t": 15, "l": 15, "b": 15},
-                        separators=".,",
-                        paper_bgcolor="rgba(0,0,0,0)",
-                        plot_bgcolor="rgba(0,0,0,0)",
-                        dragmode=False,
-                        xaxis=dict(
-                            showgrid=True,
-                            gridcolor="#e2e8f0",
-                            fixedrange=True,
-                            tickprefix="Rp ",
-                            range=[0, max_val * 1.18] if pd.notna(max_val) and max_val > 0 else None,
-                        ),
-                        yaxis=dict(autorange="reversed", title="", fixedrange=True),
+                        right_margin=75,
+                        max_x=df_top10_chart["price"].max(),
+                        mult=1.20,
+                        top_margin=15,
                     )
                     st.plotly_chart(fig_top10_reg, width="stretch", config=STATIC_PLOT_CONFIG)
                 else:
@@ -1204,7 +1247,7 @@ with tab3:
                 shared_max_t3 = max(
                     top10_a["price"].max() if not top10_a.empty else 0,
                     top10_b["price"].max() if not top10_b.empty else 0,
-                ) * 1.25
+                )
 
                 g_col1, g_col2 = st.columns(2)
 
@@ -1221,20 +1264,13 @@ with tab3:
                             template="plotly_white",
                             color_discrete_sequence=["#059669"],
                         )
-                        fig_a.update_traces(
-                            textposition="outside",
-                            cliponaxis=False,
-                            textfont=dict(size=10.5, color="#0f172a"),
-                        )
-                        fig_a.update_layout(
+                        fig_a = apply_light_plot_theme(
+                            fig_a,
                             height=400,
-                            margin={"r": 75, "t": 40, "l": 15, "b": 15},
-                            separators=".,",
-                            paper_bgcolor="rgba(0,0,0,0)",
-                            plot_bgcolor="rgba(0,0,0,0)",
-                            dragmode=False,
-                            xaxis=dict(title="Harga (Rp)", fixedrange=True, tickprefix="Rp ", range=[0, shared_max_t3]),
-                            yaxis=dict(title="", autorange="reversed", fixedrange=True),
+                            right_margin=80,
+                            max_x=shared_max_t3,
+                            mult=1.25,
+                            top_margin=40,
                         )
                         st.plotly_chart(fig_a, width="stretch", config=STATIC_PLOT_CONFIG)
                     else:
@@ -1253,20 +1289,13 @@ with tab3:
                             template="plotly_white",
                             color_discrete_sequence=["#2563eb"],
                         )
-                        fig_b.update_traces(
-                            textposition="outside",
-                            cliponaxis=False,
-                            textfont=dict(size=10.5, color="#0f172a"),
-                        )
-                        fig_b.update_layout(
+                        fig_b = apply_light_plot_theme(
+                            fig_b,
                             height=400,
-                            margin={"r": 75, "t": 40, "l": 15, "b": 15},
-                            separators=".,",
-                            paper_bgcolor="rgba(0,0,0,0)",
-                            plot_bgcolor="rgba(0,0,0,0)",
-                            dragmode=False,
-                            xaxis=dict(title="Harga (Rp)", fixedrange=True, tickprefix="Rp ", range=[0, shared_max_t3]),
-                            yaxis=dict(title="", autorange="reversed", fixedrange=True),
+                            right_margin=80,
+                            max_x=shared_max_t3,
+                            mult=1.25,
+                            top_margin=40,
                         )
                         st.plotly_chart(fig_b, width="stretch", config=STATIC_PLOT_CONFIG)
                     else:

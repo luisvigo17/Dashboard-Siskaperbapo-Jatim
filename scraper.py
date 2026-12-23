@@ -52,13 +52,13 @@ def make_driver(headless=True):
     else:
         driver = webdriver.Chrome(options=options)
 
-    driver.set_page_load_timeout(45)
+    driver.set_page_load_timeout(50)
     return driver
 
 
 def wait_page(driver):
-    WebDriverWait(driver, 30).until(EC.presence_of_element_located((By.TAG_NAME, "body")))
-    WebDriverWait(driver, 30).until(lambda d: len(d.find_elements(By.TAG_NAME, "select")) > 0)
+    WebDriverWait(driver, 40).until(EC.presence_of_element_located((By.TAG_NAME, "body")))
+    WebDriverWait(driver, 40).until(lambda d: len(d.find_elements(By.TAG_NAME, "select")) > 0)
 
 
 def find_commodity_select(driver):

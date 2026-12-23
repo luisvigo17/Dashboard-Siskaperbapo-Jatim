@@ -284,7 +284,9 @@ st.markdown(
         color: #065f46 !important;
         border-color: #a7f3d0 !important;
     }
-    .stTabs [aria-selected="true"] {
+    .stTabs [aria-selected="true"],
+    .stTabs [aria-selected="true"] p,
+    .stTabs [aria-selected="true"] span {
         background-color: #059669 !important;
         color: #ffffff !important;
         border-color: #059669 !important;
@@ -466,7 +468,7 @@ with st.sidebar:
                     st.toast(f"Data hari ini ({today_date}) berhasil diperbarui.", icon="✅")
                     st.rerun()
                 except Exception as err:
-                    st.error(f"Gagal memperbarui data: {err}")
+                    st.error(f"Gagal memperbarui data: {type(err).__name__} - {err}")
 
         if col_act2.button("Muat", width="stretch", help="Muat ulang tampilan dashboard"):
             st.session_state["e_date"] = today_date
@@ -1118,7 +1120,7 @@ with tab1:
                 prev = row["price_prev"]
                 if pd.isna(curr) or pd.isna(prev):
                     return "-"
-                diff = curr - prev
+                diff = round(curr - prev)
                 if diff > 0:
                     return f"🔴 Naik +Rp {diff:,.0f}".replace(",", ".")
                 elif diff < 0:

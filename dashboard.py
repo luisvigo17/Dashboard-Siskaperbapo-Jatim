@@ -42,6 +42,10 @@ st.markdown(
 <style>
     @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@300;400;500;600;700&display=swap');
 
+    :root {
+        color-scheme: light !important;
+    }
+
     html, body, [class*="css"], [class*="st-"], button, input, select, textarea {
         font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif !important;
         -webkit-font-smoothing: antialiased;
@@ -49,13 +53,18 @@ st.markdown(
 
     h1, h2, h3, h4, h5, h6, .web-title, .web-hero-title {
         font-family: 'Plus Jakarta Sans', sans-serif !important;
+        color: #0f172a !important;
     }
 
     #MainMenu, footer, header {visibility: hidden;}
 
-    /* Latar Belakang Utama Website */
+    /* Paksa Latar & Teks Utama Light Mode */
     .stApp {
-        background-color: #f8fafc;
+        background-color: #f8fafc !important;
+        color: #0f172a !important;
+    }
+    .stApp p, .stApp span, .stApp label, .stApp li, .stApp div[data-testid="stCaptionContainer"] {
+        color: #334155;
     }
 
     .block-container {
@@ -72,10 +81,48 @@ st.markdown(
     ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 99px; }
     ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
 
-    /* Sidebar Styling */
+    /* Sidebar Styling Light Mode */
     div[data-testid="stSidebar"] {
-        background-color: #ffffff;
-        border-right: 1px solid #e2e8f0;
+        background-color: #ffffff !important;
+        border-right: 1px solid #e2e8f0 !important;
+    }
+    div[data-testid="stSidebar"] h1,
+    div[data-testid="stSidebar"] h2,
+    div[data-testid="stSidebar"] h3,
+    div[data-testid="stSidebar"] p,
+    div[data-testid="stSidebar"] label,
+    div[data-testid="stSidebar"] span {
+        color: #0f172a !important;
+    }
+
+    /* Paksa Tombol, Dropdown & Input Jadi Putih */
+    div[data-testid="stSidebar"] button,
+    div[data-testid="stSidebar"] button span {
+        background-color: #ffffff !important;
+        color: #0f172a !important;
+        border: 1px solid #cbd5e1 !important;
+    }
+    div[data-testid="stSidebar"] button:hover {
+        background-color: #f1f5f9 !important;
+        border-color: #059669 !important;
+    }
+    div[data-baseweb="select"] > div,
+    div[data-baseweb="input"] > div,
+    div[data-testid="stDateInput"] input {
+        background-color: #ffffff !important;
+        color: #0f172a !important;
+        border-color: #cbd5e1 !important;
+    }
+    div[data-baseweb="select"] span,
+    div[data-baseweb="select"] svg {
+        color: #0f172a !important;
+        fill: #0f172a !important;
+    }
+
+    /* Kotak Container Berborder */
+    div[data-testid="stVerticalBlockBorderWrapper"] {
+        background-color: #ffffff !important;
+        border-color: #e2e8f0 !important;
     }
 
     /* Hero Banner Header Modern */
@@ -96,7 +143,7 @@ st.markdown(
         min-height: 175px;
     }
     .web-hero-welcome {
-        color: #059669;
+        color: #059669 !important;
         font-size: 13px;
         font-weight: 800;
         margin-bottom: 6px;
@@ -112,7 +159,7 @@ st.markdown(
         margin: 0 0 8px 0;
     }
     .web-hero-desc {
-        color: #475569;
+        color: #475569 !important;
         font-size: 14px;
         max-width: 560px;
         line-height: 1.55;
@@ -132,7 +179,7 @@ st.markdown(
         font-size: 13px;
         font-weight: 500;
         line-height: 1.45;
-        color: #ffffff;
+        color: #ffffff !important;
         font-style: italic;
     }
     .web-hero-quote-line {
@@ -143,55 +190,27 @@ st.markdown(
         border-radius: 2px;
     }
 
-    /* Kotak Informasi Ringkas */
-    .web-hero-alert {
-        background: #fef2f2;
-        border: 1px solid #fecaca;
-        border-left: 5px solid #ef4444;
-        border-radius: 12px;
-        padding: 14px 20px;
-        margin-bottom: 20px;
-        color: #991b1b;
-        font-size: 13.5px;
-        line-height: 1.6;
-    }
-    .web-hero-info {
-        background: #ffffff;
-        border: 1px solid #e2e8f0;
-        border-left: 5px solid #059669;
-        border-radius: 12px;
-        padding: 14px 20px;
-        margin-bottom: 20px;
-        color: #1e293b;
-        font-size: 13.5px;
-        line-height: 1.6;
-    }
-
     /* Kartu Angka Utama */
     div[data-testid="stMetric"] {
-        background: #ffffff;
-        border: 1px solid #e2e8f0;
-        border-top: 4px solid #059669;
+        background: #ffffff !important;
+        border: 1px solid #e2e8f0 !important;
+        border-top: 4px solid #059669 !important;
         padding: 14px 18px !important;
         border-radius: 12px;
         box-shadow: 0 2px 10px rgba(15, 23, 42, 0.03);
     }
-    div[data-testid="stMetricLabel"] {
+    div[data-testid="stMetricLabel"], div[data-testid="stMetricLabel"] p {
         color: #64748b !important;
         font-size: 11px !important;
         font-weight: 700 !important;
         text-transform: uppercase;
         letter-spacing: 0.5px;
     }
-    div[data-testid="stMetricValue"] {
+    div[data-testid="stMetricValue"], div[data-testid="stMetricValue"] div {
         color: #0f172a !important;
         font-size: 20px !important;
         font-weight: 800 !important;
         margin-top: 4px;
-    }
-    div[data-testid="stMetricDelta"] {
-        font-size: 11px !important;
-        font-weight: 600 !important;
     }
 
     /* Tab Navigasi */
@@ -203,19 +222,19 @@ st.markdown(
     }
     .stTabs [data-baseweb="tab"] {
         height: 40px;
-        background-color: #ffffff;
+        background-color: #ffffff !important;
         border-radius: 10px;
-        border: 1px solid #e2e8f0;
-        color: #64748b;
+        border: 1px solid #e2e8f0 !important;
+        color: #64748b !important;
         padding: 0 24px;
         white-space: nowrap;
         font-size: 13px;
         font-weight: 600;
     }
     .stTabs [data-baseweb="tab"]:hover {
-        background-color: #ecfdf5;
-        color: #065f46;
-        border-color: #a7f3d0;
+        background-color: #ecfdf5 !important;
+        color: #065f46 !important;
+        border-color: #a7f3d0 !important;
     }
     .stTabs [aria-selected="true"] {
         background-color: #059669 !important;
@@ -225,7 +244,7 @@ st.markdown(
 
     /* Container Dataframe & Table */
     div[data-testid="stTable"], div[data-testid="stDataFrame"] {
-        background-color: #ffffff;
+        background-color: #ffffff !important;
         border-radius: 10px;
         border: 1px solid #e2e8f0;
         overflow: hidden;

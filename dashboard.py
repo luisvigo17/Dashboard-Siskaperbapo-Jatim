@@ -691,22 +691,31 @@ with tab1:
                         textfont=dict(size=10.5, color="#0f172a"),
                     )
                     fig_exp.update_layout(
-                        height=300,
-                        margin={"r": 80, "t": 10, "l": 10, "b": 10},
-                        separators=".,",
-                        paper_bgcolor="rgba(0,0,0,0)",
-                        plot_bgcolor="rgba(0,0,0,0)",
-                        dragmode=False,
-                        xaxis=dict(
-                            title="Harga (Rp)",
-                            showgrid=True,
-                            gridcolor="#f1f5f9",
-                            fixedrange=True,
-                            tickprefix="Rp ",
-                            range=[0, max_exp_val * 1.28] if max_exp_val > 0 else None,
-                        ),
-                        yaxis=dict(autorange="reversed", title="", fixedrange=True),
-                    )
+    height=300,
+    margin={"r": 80, "t": 10, "l": 10, "b": 10},
+    separators=".,",
+    paper_bgcolor="#ffffff",
+    plot_bgcolor="#ffffff",
+    font=dict(color="#0f172a"),
+    dragmode=False,
+    xaxis=dict(
+        title="Harga (Rp)",
+        title_font=dict(color="#0f172a"),
+        tickfont=dict(color="#334155"),
+        showgrid=True,
+        gridcolor="#f1f5f9",
+        fixedrange=True,
+        tickprefix="Rp ",
+        range=[0, max_exp_val * 1.28] if max_exp_val > 0 else None,
+    ),
+    yaxis=dict(
+        autorange="reversed",
+        title="",
+        tickfont=dict(color="#0f172a"),
+        fixedrange=True,
+    ),
+)
+
                     st.plotly_chart(fig_exp, width="stretch", config=STATIC_PLOT_CONFIG)
                 else:
                     st.info("Data komoditas termahal belum tersedia.")

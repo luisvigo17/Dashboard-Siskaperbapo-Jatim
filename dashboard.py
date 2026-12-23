@@ -10,6 +10,17 @@ import plotly.express as px
 import plotly.graph_objects as go
 import requests
 import streamlit as st
+import os
+import zipfile
+
+DB_PATH = "data/siskaperbapo.db"
+ZIP_PATH = "siskaperbapo.zip"  # Sesuai posisi saat ini di folder luar GitHub
+
+if (not os.path.exists(DB_PATH) or os.path.getsize(DB_PATH) < 1000) and os.path.exists(ZIP_PATH):
+    os.makedirs("data", exist_ok=True)
+    with zipfile.ZipFile(ZIP_PATH, "r") as z:
+        z.extractall("data")
+
 
 from db import DB_PATH, dimensions, load_prices
 

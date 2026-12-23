@@ -1,10 +1,12 @@
 import argparse
 import re
+import shutil
 import time
 from datetime import date, datetime, timedelta
 
 from selenium import webdriver
 from selenium.common.exceptions import StaleElementReferenceException, TimeoutException
+from selenium.webdriver.chrome.service import Service
 from selenium.webdriver.common.by import By
 from selenium.webdriver.support import expected_conditions as EC
 from selenium.webdriver.support.ui import Select, WebDriverWait
@@ -27,6 +29,7 @@ def make_driver(headless=True):
         options.add_argument("--headless=new")
     options.add_argument("--window-size=1600,1200")
     options.add_argument("--disable-gpu")
+    options.add_argument("--disable-software-rasterizer")
     options.add_argument("--no-sandbox")
     options.add_argument("--disable-dev-shm-usage")
     options.add_argument("--blink-settings=imagesEnabled=false")
@@ -35,7 +38,20 @@ def make_driver(headless=True):
         "--user-agent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
         "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/152.0 Safari/537.36"
     )
-    driver = webdriver.Chrome(options=options)
+
+    # Deteksi otomatis Chromium & ChromeDriver di Linux (Streamlit Cloud)
+    chrome_bin = shutil.which("chromium") or shutil.which("chromium-browser")
+    driver_bin = shutil.which("chromedriver")
+
+    if chrome_bin:
+        options.binary_location = chrome_bin
+
+    if driver_bin:
+        service = Service(executable_path=driver_bin)
+        driver = webdriver.Chrome(service=service, options=options)
+    else:
+        driver = webdriver.Chrome(options=options)
+
     driver.set_page_load_timeout(45)
     return driver
 
@@ -167,21 +183,21 @@ def scrape_one(driver, commodity_value, commodity_text, target_date, retries=3):
             select_commodity(driver, commodity_value, commodity_text)
             set_date(driver, target_date)
             click_refresh(driver)
-            
+
             # Memperpanjang durasi tunggu hingga 20 detik
             WebDriverWait(driver, 20).until(lambda d: len(extract_region_table(d)) >= 1)
             time.sleep(0.5)
             rows = extract_region_table(driver)
             if not rows:
                 raise RuntimeError("Tabel kabupaten/kota kosong.")
-            
+
             now = datetime.now().isoformat(timespec="seconds")
             dbrows = [
-                (target_date.isoformat(), commodity_text, region, price, now) 
+                (target_date.isoformat(), commodity_text, region, price, now)
                 for region, price in rows
             ]
             upsert_prices(dbrows)
-            
+
             log_scrape(target_date.isoformat(), commodity_text, "ok", f"{len(rows)} baris", now)
             return len(rows)
         except Exception as e:
